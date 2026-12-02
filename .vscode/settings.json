@@ -1,3 +1,6 @@
 {
-  "cSpell.words": ["joltage"]
+  "cSpell.words": [
+    "joltage"
+  ],
+  "sarif-viewer.connectToGithubCodeScanning": "off"
 }
