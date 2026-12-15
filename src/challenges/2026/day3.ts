@@ -32,12 +32,7 @@ async function solvePartOne(filename: string) {
 
 async function solvePartTwo(filename: string) {
   console.log("Solving part two of file:", filename);
-  //let it = 0;
-
-  
   const grid = readFileTo2DArray(filename);
-
-
   let score = 0;
 
   for (let i = 0; i < grid.length - 1; i++) {
@@ -62,13 +57,8 @@ async function solvePartTwo(filename: string) {
 
               const bottomLeftPosition = {i: i-dy, j: j+dx};
               const bottomRightPosition = {i: i2-dy, j: j2+dx};
-              //console.log(it++);
-
-              // const bottomLeft = grid[i-dy][j+dx];
-              // const bottomRight = grid[i2-dy][j2+dx];
               if (checkIfInBounds(grid, bottomLeftPosition) && checkIfInBounds(grid, bottomRightPosition) &&
                grid[i-dy][j+dx] === '#' && grid[i2-dy][j2+dx] === '#') {
-                //console.log(`i: ${i}, j: ${j}, i2: ${i2}, j2: ${j2}`)
                 score++;
               }
             }
@@ -96,5 +86,5 @@ export async function main() {
   const input1_4Part2Result = await solvePartTwo("input1_4.txt");
   assert.strictEqual(input1_4Part2Result, 196);
   const input2Part2Result = await solvePartTwo("input2.txt");
-  assert.strictEqual(input2Part2Result, 0);
+  assert.strictEqual(input2Part2Result, 1369);
 }
