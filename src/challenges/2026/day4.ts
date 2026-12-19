@@ -65,11 +65,13 @@ async function solvePartTwo(filename: string) {
   console.log("Solving part two of file:", filename);
 
   const rl = getRlInterface(filename);
-  let score = 0;
+  let barcode = "";
 
   for await (const line of rl) {
+    barcode += line;
   }
-  return score;
+  const patternLength = getOptimalPatternLength(barcode);
+  return patternLength;
 }
 
 export async function main() {
@@ -77,9 +79,9 @@ export async function main() {
   const input1Part1Result = await solvePartOne("input1.txt");
   assert.strictEqual(input1Part1Result, 16);
   const input2Part1Result = await solvePartOne("input2.txt");
-  assert.strictEqual(input2Part1Result, 0);
-  //const input1Part2Result = await solvePartTwo("input1.txt");
-  //assert.strictEqual(input1Part2Result, 0);
-  //const input2Part2Result = await solvePartTwo("input2.txt");
-  //assert.strictEqual(input2Part2Result, 0);
+  assert.strictEqual(input2Part1Result, 7874);
+  const input1Part2Result = await solvePartTwo("input2_1.txt");
+  assert.strictEqual(input1Part2Result, 16);
+  const input2Part2Result = await solvePartTwo("input2.txt");
+  assert.strictEqual(input2Part2Result, 1772);
 }
