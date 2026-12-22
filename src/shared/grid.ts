@@ -46,3 +46,25 @@ export function getAllNeighbors(i: number, j: number) {
 export function deepCopyGrid(grid: string[][]): string[][] {
   return grid.map((row) => [...row]);
 }
+
+export function getGridRotatedClockwise(grid: string[][]){
+  const size = grid.length;
+  const newGrid = Array.from(Array(size), () => new Array(size));
+  for (let i = 0; i < size; i++) {
+    for (let j = 0; j < size; j++) {
+      newGrid[i][j] = grid[size - j - 1][i];
+    }
+  }
+  return newGrid;
+}
+
+export function getReflectedGrid(grid: string[][]){
+  const size = grid.length;
+  const newGrid = Array.from(Array(size), () => new Array(size));
+  for (let i = 0; i < size; i++) {
+    for (let j = 0; j < size; j++) {
+      newGrid[i][j] = grid[size - 1 - i][j];
+    }
+  }
+  return newGrid;
+}
