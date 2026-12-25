@@ -76,12 +76,35 @@ type BetweenClue = {
 
 type Clue = FromClue | BetweenClue;
 
+function getRedHerrings(locations: Record<string, Position>, toSolve: Clue[]) {
+  const occurence: Record<string, number> = {};
+  for (const clue of toSolve) {
+    if(!occurence[clue.left]){
+      occurence[clue.left] = 0;
+    }
+    occurence[clue.left]++;
+    if(!occurence[clue.right]){
+      occurence[clue.right] = 0;
+    }
+    occurence[clue.right]++;
+
+    if (clue.type == 'between') {
+      if(!occurence[clue.middle]){
+        occurence[clue.middle] = 0;
+      }
+      occurence[clue.middle]++;
+    }
+  }
+  const redHerrings = Object.keys(occurence).filter(key => occurence[key] === 1 && !locations[key]);
+  return redHerrings;
+}
+
 async function solvePartTwo(filename: string) {
   console.log("Solving part two of file:", filename);
 
   const rl = getRlInterface(filename);
   const locations: Record<string, Position> = {};
-  const toSolve: Clue[] = [];
+  let toSolve: Clue[] = [];
 
   for await (const line of rl) {
     const [_, location, clue] = line.match(/(\w+) is (.+)/)!;
@@ -98,6 +121,13 @@ async function solvePartTwo(filename: string) {
       toSolve.push({type: 'from', left: location, right: sourceKey, di: parseInt(delta_i), dj: parseInt(delta_j)});
     }
   }
+
+  // remove red herrings
+  const redHerrings = getRedHerrings(locations, toSolve);
+  for (const herring of redHerrings) {
+    toSolve = toSolve.filter(v => v.left != herring && v.right != herring && (v.type != 'between' || v.middle != herring));
+  }
+
   while(toSolve.length > 0) {
     const length = toSolve.length;
     for(let i = 0; i < toSolve.length; i++) {
@@ -149,6 +179,8 @@ async function solvePartTwo(filename: string) {
   const position = locations['X'];
   return `${position.i},${position.j}`;
 }
+
+
 
 export async function main() {
   console.log(`Hello from day7!`);
