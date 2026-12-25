@@ -99,6 +99,61 @@ function getRedHerrings(locations: Record<string, Position>, toSolve: Clue[]) {
   return redHerrings;
 }
 
+function getFromDuplicates(toSolve: Clue[]) {
+  const occurence: Record<string, FromClue[]> = {};
+  for (const clue of toSolve.filter(v => v.type === 'from')) {
+    const key = `${clue.di},${clue.dj} from ${clue.right}`;
+    if(!occurence[key]) {
+      occurence[key] = [];
+    }
+    occurence[key].push(clue);
+  }
+  const duplicates = Object.keys(occurence).filter(v => occurence[v].length > 1).map(key => {return {orig: occurence[key][0].left, dup: occurence[key][1].left}});
+  return duplicates;
+}
+
+function solveClues(locations: Record<string, Position>, toSolve: Clue[]) {
+  for(let i = 0; i < toSolve.length; i++) {
+    const current = toSolve[i];
+    if (current.type === 'from') {
+      const {left, right, di, dj} = current;
+      if (locations[left] != undefined) {
+        const leftPosition = locations[left];
+        const rightPosition = {i:leftPosition.i - di, j: leftPosition.j - dj}; 
+        locations[right] = rightPosition;
+        toSolve.splice(i, 1);
+      } else if (locations[right] != undefined) {
+        const rightPosition = locations[right];
+        const leftPosition = {i:rightPosition.i + di, j: rightPosition.j + dj};
+        locations[left] = leftPosition;
+        toSolve.splice(i, 1);
+      }
+    } else {
+      const {left, right, middle} = current;
+      
+      if (locations[middle] != undefined && locations[right] != undefined) { // left is unknown
+        const di = locations[right].i - locations[middle].i;
+        const dj = locations[right].j - locations[middle].j;
+        const leftPosition = {i: locations[middle].i - di, j: locations[middle].j - dj};
+        locations[left] = leftPosition;
+        toSolve.splice(i, 1);
+      } else if (locations[left] != undefined && locations[right] != undefined) { // middle is unknown
+        const di = locations[right].i - locations[left].i;
+        const dj = locations[right].j - locations[left].j;
+        const middlePosition = {i: locations[left].i + di/2, j: locations[left].j + dj/2};
+        locations[middle] = middlePosition;
+        toSolve.splice(i, 1);
+      } else if(locations[left] != undefined && locations[middle] != undefined) { // right is unknown
+        const di = locations[middle].i - locations[left].i;
+        const dj = locations[middle].j - locations[left].j;
+        const rightPosition = {i: locations[middle].i + di, j: locations[middle].j + dj};
+        locations[right] = rightPosition;
+        toSolve.splice(i, 1);
+      }
+    }
+  }
+}
+
 async function solvePartTwo(filename: string) {
   console.log("Solving part two of file:", filename);
 
@@ -130,49 +185,26 @@ async function solvePartTwo(filename: string) {
 
   while(toSolve.length > 0) {
     const length = toSolve.length;
-    for(let i = 0; i < toSolve.length; i++) {
-      const current = toSolve[i];
-      if (current.type === 'from') {
-        const {left, right, di, dj} = current;
-        if (locations[left] != undefined) {
-          const leftPosition = locations[left];
-          const rightPosition = {i:leftPosition.i - di, j: leftPosition.j - dj}; 
-          locations[right] = rightPosition;
-          toSolve.splice(i, 1);
-        } else if (locations[right] != undefined) {
-          const rightPosition = locations[right];
-          const leftPosition = {i:rightPosition.i + di, j: rightPosition.j + dj};
-          locations[left] = leftPosition;
-          toSolve.splice(i, 1);
-        }
-      } else {
-        const {left, right, middle} = current;
-        
-        if (locations[middle] != undefined && locations[right] != undefined) { // left is unknown
-          const di = locations[right].i - locations[middle].i;
-          const dj = locations[right].j - locations[middle].j;
-          const leftPosition = {i: locations[middle].i - di, j: locations[middle].j - dj};
-          locations[left] = leftPosition;
-          toSolve.splice(i, 1);
-        } else if (locations[left] != undefined && locations[right] != undefined) { // middle is unknown
-          const di = locations[right].i - locations[left].i;
-          const dj = locations[right].j - locations[left].j;
-          const middlePosition = {i: locations[left].i + di/2, j: locations[left].j + dj/2};
-          locations[middle] = middlePosition;
-          toSolve.splice(i, 1);
-        } else if(locations[left] != undefined && locations[middle] != undefined) { // right is unknown
-          const di = locations[middle].i - locations[left].i;
-          const dj = locations[middle].j - locations[left].j;
-          const rightPosition = {i: locations[middle].i + di, j: locations[middle].j + dj};
-          locations[right] = rightPosition;
-          toSolve.splice(i, 1);
-        }
-      }
-    }
+    solveClues(locations, toSolve);
     if(toSolve.length == length) {
       break;
     }
   }
+
+  // remove from duplicates
+  const duplicates = getFromDuplicates(toSolve);
+  for (const duplicate of duplicates) {
+    toSolve = toSolve.filter(c => c.type != 'from' || c.left != duplicate.dup);
+  }
+
+  while(toSolve.length > 0) {
+    const length = toSolve.length;
+    solveClues(locations, toSolve);
+    if(toSolve.length == length) {
+      break;
+    }
+  }
+
   if (toSolve.length > 0) {
     throw new Error(`Clues still left to solve: ${toSolve.length}`);
   }
